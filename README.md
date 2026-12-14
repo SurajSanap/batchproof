@@ -38,6 +38,15 @@ Try **Challenge** to practice three dispatch decisions. Each round runs the demo
 
 All goals start with the same pre-outage plan. **Priority delay** minimizes weighted minutes late. **Most on time** minimizes missed deadlines first, so an individual order may wait longer. **Keep machines** keeps every operation on its assigned machine and allows resequencing. In the simulated demo, switching from priority delay to most on time increases on-time orders from four to seven and increases total delay from 55 to 155 minutes. Use the scenario library to compare your own trade-offs.
 
+A two-order example shows why the goals disagree. **BP-201** (Northwind) is a priority order, weight 2, due 120 minutes after shift start. **BP-202** (Harbor) is standard, weight 1, due 140 minutes after shift start.
+
+| Plan | Northwind finishes | Harbor finishes | Late orders | Total minutes late | Weighted delay |
+| --- | --- | --- | --- | --- | --- |
+| Priority first | 130 (10 late) | 150 (10 late) | 2 | 20 | 10 × 2 + 10 × 1 = **30** |
+| Standard first | 160 (40 late) | 140 (on time) | 1 | 40 | 40 × 2 + 0 × 1 = **80** |
+
+The standard-first plan misses one deadline instead of two, so **Most on time** prefers it even though both total delay and weighted delay are higher. The trade is explicit: fewer late orders, more minutes late. In that plan Harbor finishes exactly at its 140-minute due time, so its repair buffer is zero. One extra minute of downtime makes it late, and the plan loses its only advantage.
+
 Open **Dispatch** to review the recovery plan by machine. Filter to changed operations or machine moves, trace a job on the timeline, or print the filtered queues. Interrupted operations include their pause and resume times. The listed processing minutes exclude downtime.
 
 ## Local server and automation
