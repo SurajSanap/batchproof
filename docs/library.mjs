@@ -88,6 +88,9 @@ export function setupLibrary(getReport, load, clock) {
     reset();
     const root = $("saved");
     root.replaceChildren();
+    const query = $("search").value.trim();
+    const needle = query.toLowerCase();
+    let shown = 0;
     try {
       const keys = Object.keys(localStorage).filter((k) =>
         k.startsWith(prefix),
@@ -100,6 +103,16 @@ export function setupLibrary(getReport, load, clock) {
         try {
           const item = JSON.parse(localStorage.getItem(key));
           const { orders, outage } = inputs(item);
+          if (
+            needle &&
+            !String(item.name ?? "")
+              .toLowerCase()
+              .includes(needle)
+          ) {
+            row.remove();
+            continue;
+          }
+          shown++;
           append(info, "b", item.name);
           append(
             info,
@@ -116,6 +129,10 @@ export function setupLibrary(getReport, load, clock) {
           append(row, "button", "Compare").onclick = () => compare(item);
           append(row, "button", "Open").onclick = () => open(item);
         } catch {
+          if (needle) {
+            row.remove();
+            continue;
+          }
           append(info, "b", "Unreadable scenario");
         }
         const remove = append(row, "button", "Delete");
@@ -132,6 +149,9 @@ export function setupLibrary(getReport, load, clock) {
           }
         };
       }
+      if (query && shown === 0) {
+        feedback.textContent = `No scenarios match "${query}".`;
+      }
     } catch {
       feedback.textContent =
         "Browser storage unavailable. You can still import a plan.";
@@ -139,9 +159,11 @@ export function setupLibrary(getReport, load, clock) {
   }
   $("library").onclick = () => {
     $("nickname").value = "";
+    $("search").value = "";
     list();
     dialog.showModal();
   };
+  $("search").oninput = list;
   $("dismiss").onclick = () => dialog.close();
   dialog.onclose = reset;
   $("saveForm").onsubmit = (e) => {
