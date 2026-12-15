@@ -210,9 +210,54 @@ async function verify(page, url) {
   await click("#library");
   await page.fill("#nickname", "Scenario A");
   await click("#saveForm .primary");
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) =>
+      k.startsWith("batchproof.scenario."),
+    );
+    const item = JSON.parse(localStorage.getItem(key));
+    for (const [name, duration] of [
+      ["Alpha Line", 33],
+      ["Bravo Line", 44],
+    ]) {
+      localStorage.setItem(
+        "batchproof.scenario.synthetic-" + name,
+        JSON.stringify({
+          ...item,
+          name,
+          outage: { ...item.outage, duration },
+        }),
+      );
+    }
+  });
   await click("#dismiss");
+  await click("#library");
+  await page.fill("#search", "alpha");
+  await page.waitForFunction(
+    () => document.querySelectorAll("#saved > div").length === 1,
+  );
+  assert.match(await text("#saved"), /Alpha Line/);
+  await page.fill("#search", "");
+  assert.equal(await page.locator("#saved > div").count(), 3);
+  await page.fill("#search", "LINE");
+  assert.equal(await page.locator("#saved > div").count(), 2);
+  await page.fill("#search", "zzz");
+  assert.equal(await page.locator("#saved > div").count(), 0);
+  assert.match(await text("#feedback"), /No scenarios match "zzz"/);
+  assert.equal(
+    await page.evaluate(
+      () =>
+        Object.keys(localStorage).filter((k) =>
+          k.startsWith("batchproof.scenario."),
+        ).length,
+    ),
+    3,
+  );
+  await page.fill("#search", "bravo");
+  await page.getByText("Open", { exact: true }).click();
+  assert.equal(await page.inputValue("#duration"), "44");
   await click("#reset");
   await click("#library");
+  await page.fill("#search", "Scenario A");
   await page.getByText("Compare", { exact: true }).click();
   await page.waitForSelector("#comparison table");
   assert.match(await text("#comparison"), /Scenario A/);
@@ -236,7 +281,13 @@ async function verify(page, url) {
   assert.equal(await page.evaluate(() => document.body.scrollWidth), 375);
   await click("#studioTab");
   await click("#library");
+  await page.fill("#search", "alpha");
+  await page.waitForFunction(
+    () => document.querySelectorAll("#saved > div").length === 1,
+  );
+  assert.match(await text("#saved"), /Alpha Line/);
   await page.getByText("Open", { exact: true }).click();
+  assert.equal(await page.inputValue("#duration"), "33");
   await page.waitForSelector("#rows tr:nth-child(9)");
   await page.context().setOffline(false);
   assert.deepEqual(errors, []);
