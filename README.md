@@ -155,7 +155,9 @@ The first ten RMS readings on each axis define a baseline median. From minute te
 | Mean absolute error, equal weight per bearing | 19.3 min | 25.1 min |
 | Mean absolute error, equal weight per observation | 7.8 min | 6.3 min |
 
-The long runs dominate the second measure, where the constant forecast wins. Five first warnings fell within the final 30 minutes, four came earlier and six never triggered. All 15 tests reached an endpoint, so these results cannot measure a false alarm rate on continuously healthy equipment.
+The lab also groups the held-out results by operating condition. Each row averages the five bearing errors for that speed and load. The baseline uses each fold’s training median. These scores measure performance on a new bearing under a condition represented in training.
+
+The long runs dominate the per-observation measure, where the constant forecast wins. Five first warnings fell within the final 30 minutes, four came earlier and six never triggered. All 15 tests reached an endpoint, so these results cannot measure a false alarm rate on continuously healthy equipment.
 
 To reproduce the fit, download the [pinned feature table](https://raw.githubusercontent.com/bhavjeetsinghh/bearing-early-warning-transfer/85b244f6e39668836a9bd1f601b5ff2cd1f439d9/data/xjtu_features.csv) outside the checkout and run `node research/train.mjs path/to/xjtu_features.csv`. The script checks the SHA-256 digest. The generated asset contains rounded indicators, fitted curves and validation summaries. The test suite refits each fold using the other bearings.
 
