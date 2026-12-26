@@ -7,6 +7,7 @@ import {
   predict,
   fitBearing,
   evaluateBearing,
+  errorsByRegime,
 } from "../docs/bearing.mjs";
 
 const { folds, summary } = JSON.parse(
@@ -59,4 +60,19 @@ test("each replay is reproducible from the other 14 bearings", () => {
     summary.early + summary.detected,
     folds.filter((r) => r.metrics.lead !== null).length,
   );
+});
+
+test("condition errors give equal weight to short and long held-out runs", () => {
+  const runs = [
+    { regime: "A", metrics: { count: 1, mae: 2, baseline: 12 } },
+    { regime: "B", metrics: { count: 3, mae: 7, baseline: 9 } },
+    { regime: "A", metrics: { count: 99, mae: 8, baseline: 4 } },
+  ];
+  assert.deepEqual(errorsByRegime(runs), [
+    { regime: "A", count: 2, mae: 5, baseline: 8 },
+    { regime: "B", count: 1, mae: 7, baseline: 9 },
+  ]);
+  const groups = errorsByRegime(folds);
+  assert.deepEqual(groups.map((group) => group.count), [5, 5, 5]);
+  assert.equal(groups.reduce((n, group) => n + group.count, 0), 15);
 });

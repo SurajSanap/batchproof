@@ -233,6 +233,11 @@ async function verify(page, url) {
   assert.equal(await page.evaluate(() => document.body.scrollWidth), 375);
   await click("#labView");
   await page.waitForSelector("#labRun");
+  assert.deepEqual(await page.locator("#labConditions tr").allInnerTexts(), [
+    "35 Hz · 12 kN\t5\t29.4\t38.7",
+    "37.5 Hz · 11 kN\t5\t20.6\t25.6",
+    "40 Hz · 10 kN\t5\t7.9\t11.1",
+  ]);
   assert.equal(await page.evaluate(() => document.body.scrollWidth), 375);
   await click("#studioTab");
   await click("#library");
