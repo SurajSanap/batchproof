@@ -95,7 +95,10 @@ export function setupLibrary(getReport, load, clock) {
       const keys = Object.keys(localStorage).filter((k) =>
         k.startsWith(prefix),
       );
-      if (!keys.length) feedback.textContent = "No saved scenarios yet.";
+      if (!keys.length) {
+        feedback.textContent = "No saved scenarios yet.";
+        return;
+      }
       for (const key of keys) {
         const row = append(root, "div", "");
         row.className = "flex strip";

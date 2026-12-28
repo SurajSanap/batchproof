@@ -208,6 +208,11 @@ async function verify(page, url) {
     click("#export"),
   ]);
   await click("#library");
+  assert.equal(await text("#feedback"), "No saved scenarios yet.");
+  await page.fill("#search", "zzz");
+  assert.equal(await text("#feedback"), "No saved scenarios yet.");
+  assert.equal(await page.locator("#saved > div").count(), 0);
+  await page.fill("#search", "");
   await page.fill("#nickname", "Scenario A");
   await click("#saveForm .primary");
   await page.evaluate(() => {
