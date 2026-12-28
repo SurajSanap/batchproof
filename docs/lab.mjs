@@ -1,8 +1,11 @@
-import { predict } from "./bearing.mjs";
+import { errorsByRegime, predict } from "./bearing.mjs";
 
 // The first ten one-minute observations establish the reference vibration.
 const firstMinute = 10;
 const format = (n) => n.toFixed(1);
+
+const formatRegime = (regime) =>
+  regime.replace("Hz", " Hz · ").replace("kN", " kN");
 
 export async function setupLab(container) {
   container.innerHTML = '<p role="status">Loading bearing tests…</p>';
@@ -64,19 +67,39 @@ function renderLab(container, { folds, summary }) {
         <p>All tests reached an endpoint. False alarms on continuously healthy equipment remain unmeasured.</p>
       </section>
     </div>
+    <section class="panel">
+      <h2>Errors by operating condition</h2>
+      <p>Mean absolute error in minutes for remaining time capped at 90 minutes. Each held-out bearing counts equally within its condition, regardless of test length.</p>
+      <table aria-label="Mean absolute error by operating condition in minutes">
+        <thead><tr><th scope="col">Condition</th><th scope="col">Bearings</th><th scope="col">Model</th><th scope="col">Baseline</th></tr></thead>
+        <tbody id="labConditions"></tbody>
+      </table>
+    </section>
     <footer>These results describe the test rig. Applying them to a production press requires separate validation.
       <a href="https://github.com/WangBiaoXJTU/xjtu-sy-bearing-datasets">XJTU-SY dataset</a> ·
       <a href="https://github.com/bhavjeetsinghh/bearing-early-warning-transfer">Vibration features</a>
     </footer>`;
 
   const get = (id) => container.querySelector("#" + id);
+  const conditions = get("labConditions");
+  for (const { regime, count, mae, baseline } of errorsByRegime(folds)) {
+    const row = conditions.insertRow();
+    const heading = document.createElement("th");
+    heading.scope = "row";
+    heading.textContent = formatRegime(regime);
+    row.append(heading);
+    row.insertCell().textContent = count;
+    row.insertCell().textContent = format(mae);
+    row.insertCell().textContent = format(baseline);
+  }
+
   const selector = get("labRun");
   const slider = get("labMinute");
   const chart = get("labChart");
   const jump = get("labJump");
   let run, estimates, actual, warningIndex;
   for (const fold of folds) {
-    const regime = fold.regime.replace("Hz", " Hz · ").replace("kN", " kN");
+    const regime = formatRegime(fold.regime);
     selector.add(
       new Option(
         fold.id.replace("Bearing", "Bearing ").replace("_", ".") +

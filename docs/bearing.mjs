@@ -95,3 +95,22 @@ export function evaluateBearing(run, model) {
     early: lead !== null && lead > 30,
   };
 }
+
+// Each fold already averages the observations of one held-out bearing.
+export function errorsByRegime(folds) {
+  const groups = new Map();
+  for (const { regime, metrics } of folds) {
+    if (!groups.has(regime)) groups.set(regime, []);
+    groups.get(regime).push(metrics);
+  }
+  return Array.from(groups, ([regime, bearings]) => {
+    const mean = (key) =>
+      bearings.reduce((sum, metrics) => sum + metrics[key], 0) / bearings.length;
+    return {
+      regime,
+      count: bearings.length,
+      mae: mean("mae"),
+      baseline: mean("baseline"),
+    };
+  });
+}
